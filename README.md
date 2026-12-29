@@ -1,64 +1,25 @@
-1. **Building the virtual environment**
+# Flowers102 image classifier
 
-The network was trained on the university's servers `csgpu1.cs.york.ac.uk`, 'csgpu1.cs.york.ac.uk', and 'csgpu6.cs.york.ac.uk', equipped with suitable hardware for training neural networks.
-The creation of the virtual environment was needed to prevent exceeding the disc quota.
+A PyTorch convolutional network for classifying photographs into 102 flower categories. [FlowerNN.py](FlowerNN.py) defines four convolutional layers and a fully connected classifier. The repository includes trained weights and the original [training plot](plot.png).
 
-The commands used for the servers `csgpu1.cs.york.ac.uk`, and `csgpu1.cs.york.ac.uk`:
+## Evaluate the included model
 
-```
-python -m venv /scratch/student/{university username}/torch-env
-source /scratch/student/{university username}/torch-env/bin/activate
-```
+From the repository root, create a Python environment with compatible PyTorch and torchvision releases.
 
-The commands used for server `csgpu6.cs.york.ac.uk`:
-
-```
-python -m venv /tmp/{university username}/torch-env
-source /tmp/{university username}/torch-env/bin/activate
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch torchvision scipy scikit-learn matplotlib
 ```
 
-2. **Installing the required packages**
+Set `directory` in [runTrainedModel.py](runTrainedModel.py) to a writable dataset location such as `"./data"`. Run `python runTrainedModel.py`. The script downloads the torchvision Flowers102 test split, loads `./trained_model.pt` and reports test loss and accuracy.
 
-Using the created virtual environment, install the required packages using the following commands:
+The script selects CUDA when available and otherwise uses the CPU. If a CPU machine cannot load GPU weights, pass `map_location=device` to `torch.load`. Only load checkpoints you trust.
 
-```
-pip3 install torch torchvision torchaudio
-pip install scikit-learn
-pip install matplotlib
-```
+## Train from scratch
 
-3. **Training the model**
+Set the same `directory` in [training.py](training.py) and run `python training.py`. The script loads the train, validation and test splits and sets the epoch count to 501. It writes `plot.png` in the working directory. Save a copy first to preserve the original plot.
 
-To train the model, you will need to open the `training.py` file and specify the directory where you would like the datasets to be downloaded. To do that, find the variable `directory` in the `training.py`, and define it with the string containing the desired directory, for instance:
-```python
-# ... some code
+**Checkpoint saving is commented out.** Enable the `torch.save` call with a new filename if you want to keep the new weights.
 
-directory = '/tmp/{university username}/train'
-
-# ... some code
-```
-
-After specifying the directory for the datasets, you can run the code using the created virtual environment, for example, with the directory of the virtual environment being `/tmp/{university username}/torch-env/`, and the directory where the file `training.py` is located being `/home/userfs/d/{university username}/Desktop/Flowers102-NN/training.py`:
-```
-/tmp/{university username}/torch-env/bin/python /home/userfs/d/{university username}/Desktop/Flowers102-NN/training.py
-```
-
-During the training process, you will be able to see the training progress in the terminal, and at the end of training, the final output in the terminal will specify the accuracy and loss of the trained model on the test dataset. Furthermore, the 'plot.png' file will be created in the same directory where the `training.py` file is located.
-
-4. **Testing a pretrained model**
-
-To train the model, you will need to open the `runTrainedModel.py` file and specify the directory where you would like the datasets to be downloaded. To do that, find the variable `directory` in the `runTrainedModel.py`, and define it with the string containing the desired directory, for instance:
-```python
-# ... some code
-
-directory = '/tmp/{university username}/train'
-
-# ... some code
-```
-
-After specifying the directory for the datasets, you can run the code using the created virtual environment, for example, with the directory of the virtual environment being `/tmp/{university username}/torch-env/`, and the directory where the file `runTrainedModel.py` is located being `/home/userfs/d/{university username}/Desktop/Flowers102-NN/runTrainedModel.py`:
-```
-/tmp/{university username}/torch-env/bin/python /home/userfs/d/{university username}/Desktop/Flowers102-NN/runTrainedModel.py
-```
-
-At the end of training, the final output in the terminal will specify the accuracy and loss of the pretrained model on the test dataset.
+The original University of York GPU runs used virtual environments under `/scratch/student/<username>/` on csgpu1 or `/tmp/<username>/` on csgpu6 to stay within home directory quotas. Copy results to persistent storage before leaving a temporary environment.
